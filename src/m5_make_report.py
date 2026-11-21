@@ -319,7 +319,9 @@ def main():
         f"The two questions that matter most. First, the disability gap: at B0 children with a disability are found at {d0.tpr_unpriv:.2f} against {d0.tpr_priv:.2f} "
         f"for children without (gap {d0.eopp_gap:+.2f}, interval [{d0.eopp_gap_ci_low:+.2f}, {d0.eopp_gap_ci_high:+.2f}], disparate-impact ratio {d0.di_ratio:.2f}); at B4 the figures are "
         f"{d4.tpr_unpriv:.2f} against {d4.tpr_priv:.2f} (gap {d4.eopp_gap:+.2f}, [{d4.eopp_gap_ci_low:+.2f}, {d4.eopp_gap_ci_high:+.2f}], ratio {d4.di_ratio:.2f}). "
-        + ("The gap narrowed" if dis_closed else "The gap did not narrow") + (" and the four-fifths rule now passes. " if di_pass4 else " and the four-fifths rule still fails. ")
+        + ("The gap changed sign: children with a disability went from being found less often than others to being found more often, with an absolute gap of similar size"
+           if (d0.eopp_gap < 0 < d4.eopp_gap) else ("The gap narrowed" if dis_closed else "The gap did not narrow"))
+        + (", and the four-fifths rule now passes. " if di_pass4 else ", and the four-fifths rule still fails. ")
         + f"Second, urban recall: {u0.tpr_priv:.2f} at B0 and {u4.tpr_priv:.2f} at B4 (rural {u0.tpr_unpriv:.2f} and {u4.tpr_unpriv:.2f}; area gap {u0.eopp_gap:+.2f} to {u4.eopp_gap:+.2f}). "
         + ("Urban out-of-school children are found more often with the new information. " if u4.tpr_priv > u0.tpr_priv + 0.02 else "Urban out-of-school children are not found more often; the new blocks do not close this blind spot. ")
         + f"The school disability-facility variable ranks {R['disability_facility_importance_rank']} of {R['steps']['B4']['n_features']} by split gain. Table 13 shows the pattern behind "

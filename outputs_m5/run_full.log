@@ -1,3 +1,35 @@
 [split] hold-out 29 districts, 32,516 rows, 4,068 positives; train 109 districts, 129,287 rows
 [features] constant dropped ['has_parent_record', 'has_village_record', 's_pvt_student_attendance']; steps B0=13, B1=20, B2=25, B3=37, B4=50
 [tune] B0 (13 features): XGBoost ...
+/Users/hassan/Downloads/ds_project/milestone4/.venv/lib/python3.13/site-packages/joblib/externals/loky/process_executor.py:787: UserWarning: A worker stopped while some jobs were given to the executor. This can be caused by a too short worker timeout or by a memory leak.
+  warnings.warn(
+        XGB best CV AUC 0.7391 {'colsample_bytree': 0.8446612641953124, 'learning_rate': 0.020286795233510797, 'max_depth': 3, 'min_child_weight': 68, 'reg_lambda': 5.2477466025838915, 'scale_pos_weight': 1.0, 'subsample': 0.6557975442608167, 'n_estimators_used': 1498}
+[tune] B0: logistic regression (median imputer + indicators) ...
+[tune] B1 (20 features): XGBoost ...
+        XGB best CV AUC 0.7392 {'colsample_bytree': 0.7297380084021096, 'learning_rate': 0.025577873523268957, 'max_depth': 3, 'min_child_weight': 148, 'reg_lambda': 2.279351625419417, 'scale_pos_weight': 6.6, 'subsample': 0.6002081507981263, 'n_estimators_used': 1363}
+[tune] B1: logistic regression (median imputer + indicators) ...
+[tune] B2 (25 features): XGBoost ...
+        XGB best CV AUC 0.7391 {'colsample_bytree': 0.6783931449676581, 'learning_rate': 0.021908197340907744, 'max_depth': 7, 'min_child_weight': 101, 'reg_lambda': 5.396921323890798, 'scale_pos_weight': 6.6, 'subsample': 0.7427013306774357, 'n_estimators_used': 440}
+[tune] B2: logistic regression (median imputer + indicators) ...
+[tune] B3 (37 features): XGBoost ...
+        XGB best CV AUC 0.7351 {'colsample_bytree': 0.8446612641953124, 'learning_rate': 0.020286795233510797, 'max_depth': 3, 'min_child_weight': 68, 'reg_lambda': 5.2477466025838915, 'scale_pos_weight': 1.0, 'subsample': 0.6557975442608167, 'n_estimators_used': 1497}
+[tune] B3: logistic regression (median imputer + indicators) ...
+[tune] B4 (50 features): XGBoost ...
+        XGB best CV AUC 0.7366 {'colsample_bytree': 0.8446612641953124, 'learning_rate': 0.020286795233510797, 'max_depth': 3, 'min_child_weight': 68, 'reg_lambda': 5.2477466025838915, 'scale_pos_weight': 1.0, 'subsample': 0.6557975442608167, 'n_estimators_used': 1500}
+[tune] B4: logistic regression (median imputer + indicators) ...
+[ladder] XGB hold-out AUC by step: B0 0.7018, B1 0.6992, B2 0.7001, B3 0.6985, B4 0.6927
+[bootstrap] xgb AUC(B1) - AUC(B0) = -0.0026 [-0.0056, +0.0018] positive in 12%
+[bootstrap] xgb AUC(B2) - AUC(B1) = +0.0008 [-0.0055, +0.0064] positive in 58%
+[bootstrap] xgb AUC(B3) - AUC(B2) = -0.0016 [-0.0109, +0.0059] positive in 35%
+[bootstrap] xgb AUC(B4) - AUC(B3) = -0.0058 [-0.0164, +0.0039] positive in 11%
+[bootstrap] xgb AUC(B4) - AUC(B0) = -0.0091 [-0.0200, +0.0008] positive in 4%
+[bootstrap] logreg AUC(B1) - AUC(B0) = -0.0003 [-0.0008, +0.0003] positive in 16%
+[bootstrap] logreg AUC(B2) - AUC(B1) = -0.0014 [-0.0066, +0.0034] positive in 26%
+[bootstrap] logreg AUC(B3) - AUC(B2) = +0.0093 [-0.0014, +0.0186] positive in 95%
+[bootstrap] logreg AUC(B4) - AUC(B3) = -0.0001 [-0.0101, +0.0073] positive in 50%
+[bootstrap] logreg AUC(B4) - AUC(B0) = +0.0075 [-0.0135, +0.0247] positive in 74%
+[drift] PSI bands {'n_features': 50, 'stable': 49, 'moderate': 1, 'large': 0, 'median_psi': 0.00027331615446974126, 'max_psi_feature': 'v_n_special_schools', 'max_psi': 0.1016989225648398}; ECE oof 0.016 hold-out 0.027
+[importance] demand/supply gain share {'demand': 0.7419999837875366, 'supply': 0.257999986410141}; pseudo-R2 B0 0.101 -> B4 0.112
+[fairness] urban TPR B0 0.393 -> B4 0.375; disability gap B0 -0.054 (DI 0.78) -> B4 +0.065 (DI 1.02)
+[done] 2754.4 s -> /Users/hassan/Downloads/ds_project/milestone4/outputs_m5/results.json
+exit 0
