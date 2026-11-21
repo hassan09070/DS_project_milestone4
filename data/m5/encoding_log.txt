@@ -1,0 +1,92 @@
+Data folder: D:\Habib Semesters\Semester 7\Data Science\Milestone 5
+Output folder: D:\Habib Semesters\Semester 7\Data Science\Milestone 5\enriched_output
+
+[0] Loading sheets
+  loaded ITA_ASER2025_Child.xlsx from cache: (186358, 26)
+  ITA_ASER2025_Child.xlsx: renamed columns {'province': 'prov', 'district': 'dist', 'arear': 'area', 'weight': 'wt'}
+  ITA_ASER2025_Child.xlsx columns: ['prov', 'dist', 'psu', 'hhid', 'cid', 'area', 'wt', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19']
+  loaded ITA_ASER2025_Household.xlsx from cache: (117058, 38)
+WARNING: ITA_ASER2025_Household.xlsx: duplicate column 'h9' -> kept first, renamed copy to 'h9__dup1'
+WARNING: ITA_ASER2025_Household.xlsx: duplicate column 'h30b' -> kept first, renamed copy to 'h30b__dup1'
+  ITA_ASER2025_Household.xlsx columns: ['prov', 'dist', 'psu', 'hhid', 'area', 'wt', 'h9', 'h12', 'h14', 'h13', 'h11', 'h10', 'hh7', 'hh8', 'hh9', 'hh10', 'hh11', 'hh12', 'hh13', 'hh14', 'h25', 'h26', 'h27', 'h28', 'h24', 'h9__dup1', 'h29', 'h30a', 'h30b', 'h30b__dup1', 'h30d', 'h30e', 'h30f', 'h21a', 'h21b', 'h21c', 'h21d', 'h21e']
+  loaded ITA_ASER2025_Parents.xlsx from cache: (117058, 13)
+  ITA_ASER2025_Parents.xlsx: renamed columns {'province': 'prov', 'district': 'dist', 'arear': 'area', 'weight': 'wt'}
+  ITA_ASER2025_Parents.xlsx columns: ['prov', 'dist', 'psu', 'hhid', 'area', 'wt', 'cm107', 'cf103', 'cm103', 'cf101', 'cm109', 'cm108', 'cf104']
+  loaded ITA_ASER2025_Village.xlsx from cache: (5863, 34)
+  ITA_ASER2025_Village.xlsx columns: ['prov', 'dist', 'psu', 'area', 'wt', 'v03a', 'v03b', 'v03c', 'v03d', 'v04', 'v05', 'v06a', 'v06b', 'v07a', 'v07b', 'v07c', 'v07d', 'v07e', 'v08a', 'v08b', 'v09a', 'v09b', 'v10a', 'v10b', 'v10c', 'v10d', 'v11a', 'v11b', 'v11c', 'v11d', 'v12a', 'v12b', 'v12c', 'v12d']
+  loaded ITA_ASER2025_Govtschool.xlsx from cache: (5632, 134)
+  ITA_ASER2025_Govtschool.xlsx columns: ['prov', 'dist', 'psu', 'sid', 'gsenr', 'gsattandance', 'gss41', 'gss42', 'gss43', 'gss44', 'gss45', 'gss46', 'gsfd1', 'gsfd2', 'gsfd3', 'gsfd4', 'gsfd5', 'gsfd6', 'gsfd7', 'gsfd8', 'gsfd241', 'gsfd242', 'gsfd243', 'gsfd244', 'gsfd245', 'gsfd251', 'gsfd252', 'gsfd253', 'gsfd254', 'gsfd255', 'gss1001', 'gss1002', 'gss1003', '0', 'gss2001', 'gss2002', 'gss2003', 'gss2004', 'gss2005', 'gss2006', 'gss2007', 'gss2008', 'gss2009', 'gss2010', 'gss2011', 'gss2012', 'gss2013', 'gss5001', 'gss5002', 'gss5003', 'gss5004', 'gss5005', 'gss5006', 'gss5007', 'gss5008', 'gss5009', 'gss5010', 'gss5011', 'gss5012', 'gss5013', 'gss5014', 'gss3001', 'gss3002', 'gss3003', 'gss3004', 'gss3005', 'gss3006', 'gss7001', 'gss7002', 'gss7003', 'gss7004', 'gss7005', 'gss7006', 'gss7007', 'gss7008', 'gss7009', 'gss7010', 'gss7011', 'gss7012', 'gss7013', 'gss7014', 'gss7015', 'gss7016', 'gss7017', 'gss7018', 'gss7019', 'gss7020', 'gss7021', 'gss7022', 'gss7023', 'gss7024', 'gss7025', 'gss7025a', 'gss7025b', 'gss7025c', 'gss8001', 'gss8002', 'gss8003', 'gss8004', 'gss8005', 'gss8006', 'gss8007', 'gss8008', 'gss8009', 'gss8010', 'gss8011', 'gss8012', 'gss8013', 'gss8014', 'gss8015', 'gss8016', 'gss8017', 'gss8018', 'gss8019', 'gss8020', 'gss8021', 'gss8022', 'gss8023', 'gss8024', 'gss8025', 'gss8026', 'gss9001', 'gss9002', 'gss9003', 'gss9004', 'gss9006', 'gss9007', 'gss9005', 'gss9008', 'gss9009', 'gss9010', 'gss9011', 'gss9012', 'gss9013']
+  loaded ITA_ASER2025_Pvtschool.xlsx from cache: (2684, 126)
+WARNING: ITA_ASER2025_Pvtschool.xlsx: duplicate column 'ps5007' -> kept first, renamed copy to 'ps5007__dup1'
+  ITA_ASER2025_Pvtschool.xlsx columns: ['prov', 'dist', 'psu', 'psid', 'pss41', 'pss42', 'gss43', 'psenr', 'psattandance', 'psown', 'pss1001', 'pss1002', 'pss1003', 'pss2001', 'pss2002', 'pss2003', 'pss2004', 'pss2005', 'pss2006', 'pss2007', 'pss2008', 'pss2009', 'pss2010', 'pss2011', 'pss2012', 'pss2013', 'pss5001', 'pss5002', 'pss5003', 'pss5004', 'pss5005', 'pss5006', 'ps5007', 'pss5008', 'pss5009', 'pss5010', 'pss5011', 'pss5012', 'pss5013', 'pss5014', 'pss3001', 'pss3002', 'pss3003', 'pss3004', 'pss3005', 'pss3006', 'gss44', 'ps5001', 'ps5002', 'ps5003', 'ps5004', 'ps5005', 'ps50005', 'ps5006', 'ps5007__dup1', 'ps5008', 'ps5009', 'ps5010', 'ps5011', 'ps5012', 'ps5013', 'ps5014', 'ps5015', 'ps5016', 'ps5017', 'pss7001', 'pss7002', 'pss7003', 'pss7004', 'pss7005', 'pss7006', 'pss7007', 'pss7008', 'pss7009', 'pss70009', 'pss7010', 'pss70010', 'pss7012', 'pss7013', 'pss7014', 'pss7015', 'pss7016', 'pss7017', 'pss7018', 'pss7019', 'pss7020', 'pss7021', 'pss7022', 'pss7024', 'pss7023', 'pss7025', 'pss7025a', 'pss7025b', 'pss7025c', 'pss9005', 'pss9001', 'pss9002', 'pss8001', 'pss8002', 'pss8003', 'pss8004', 'pss8005', 'pss8006', 'pss8007', 'pss8008', 'pss8009', 'pss8010', 'pss8011', 'pss8012', 'pss8013', 'pss8014', 'pss8015', 'pss8016', 'pss8017', 'pss8018', 'pss8019', 'pss8020', 'pss8021', 'pss8022', 'pss8023', 'pss8024', 'pss8025', 'pss8026', 'pss9006', 'pss8027', 'pss8028']
+
+[1] Child sheet -> Milestone 3 core features
+WARNING: 2,503 rows reuse a child ID already seen in the child sheet. Of these, 0 are exact copies of another row and 0 repeat the same household + child ID.
+  recodes: out_of_school = C4 in {1 never enrolled, 2 dropout}; female = C2==2; urban = area==2; bform = C3; any_disability = any of C14-C19 in {3,4}
+  household items taken from household sheet: toilet<-h9, tv<-h12, pc<-h14, radio<-h13, solar<-h11, elect<-h10, cars<-hh12, bikes<-hh13, smartph<-hh7, mobilephone<-hh8, whatsapp<-hh9, sms<-hh10, internet<-hh11, house<-hh14
+  core_household_items: grain=household, key=prov_k+dist_k+psu_k+hhid_k, children matched=100.0%
+  assets_n = toilet+tv+pc+radio+solar+elect+cars+bikes (0-8); digital_n = smartph+mobilephone+whatsapp+sms+internet (0-5); house 1-3 ordinal
+  province one-hot: ['province_Sindh', 'province_Khyber Pakhtuknkhwa', 'province_Balochistan', 'province_Islamabad Capital Territory'] (reference = Punjab)
+  core rows: 161,803
+
+[2] Parents block
+  parents: grain=household, key=prov_k+dist_k+psu_k+hhid_k, children matched=100.0%
+  ranges enforced: education 0-22 yrs, mother age 12-90, father age 14-100; out-of-range -> NaN
+
+[3] Household extras block
+  safety_net_any = any of H21a-e; disaster_impact 1 none / 2 moderate / 3 significant (set to 1 when H26 = 0)
+  EXCLUDED as leakage: H24, H28, H30a-f
+  household_extra: grain=household, key=prov_k+dist_k+psu_k+hhid_k, children matched=100.0%
+
+[4] Village block (PSU level)
+  v_has_govt_school: blank share 49.5% -> 0.0% after using v_n_govt_schools
+  v_has_private_school: blank share 61.3% -> 0.0% after using v_n_private_schools
+  v_has_madrassa: blank share 55.3% -> 0.0% after using v_n_madrassas
+  village rows with at least one answered question: 100.0% (has_village_record = 1 only for these)
+  v_n_schools_total = govt + private + PEF + NGO + special
+  village: key=prov+dist+psu, children matched=100.0%
+
+[5] School block (aggregated to PSU)
+  govt pupil-teacher ratio: 38 PSUs with ratio outside [0, 500] -> NaN
+  govt: 5,632 school records -> 5,632 PSUs
+  pvt pupil-teacher ratio: 1 PSUs with ratio outside [0, 500] -> NaN
+  pvt: 2,684 school records -> 2,684 PSUs
+  per PSU: teacher presence = present/appointed staff; attendance = present/enrolled students; ptr = enrolled/appointed teachers; s_any_* = at least one surveyed school has it
+  raw enrolment and attendance counts are NOT output (only ratios)
+  school: key=prov+dist+psu, children matched=98.1%
+
+[6] Missing-data rule: keep a new feature if <= 50% missing overall, or <= 50% missing among children with the matching record
+  DROPPED: v_gas (69.2% missing overall, 69.2% among children with the record)
+  DROPPED: s_govt_disaster_closure (85.0% missing overall, 84.5% among children with the record)
+  DROPPED: s_govt_closure_days (87.3% missing overall, 86.8% among children with the record)
+  kept (gaps explained by record indicator): s_pvt_teacher_presence (60.7% missing overall, 18.9% among children with the record)
+  kept (gaps explained by record indicator): s_pvt_student_attendance (56.0% missing overall, 9.1% among children with the record)
+  kept (gaps explained by record indicator): s_pvt_ptr (60.7% missing overall, 18.9% among children with the record)
+
+Child IDs repeated in the final file: 0 (repeated within the same district: 0). cid is a label, not a feature, so this does not affect training; it only matters when joining on cid.
+
+[7] Reproduction check against D:\Habib Semesters\Semester 7\Data Science\Milestone 5\aser2025_training.csv
+  M3 rows 161,803; new rows 161,803; ambiguous ID pairs 0; matched 11,555
+WARNING:   district: only 0.00% of matched rows agree with M3
+WARNING:   weight: only 3.18% of matched rows agree with M3
+WARNING:   out_of_school: only 67.17% of matched rows agree with M3
+WARNING:   age: only 11.98% of matched rows agree with M3
+WARNING:   female: only 55.98% of matched rows agree with M3
+WARNING:   urban: only 62.87% of matched rows agree with M3
+WARNING:   female_x_urban: only 85.41% of matched rows agree with M3
+WARNING:   bform: only 61.77% of matched rows agree with M3
+WARNING:   any_disability: only 81.45% of matched rows agree with M3
+WARNING:   assets_n: only 23.61% of matched rows agree with M3
+WARNING:   digital_n: only 28.39% of matched rows agree with M3
+WARNING:   house: only 60.97% of matched rows agree with M3
+  per-column agreement written to reproduction_check.csv
+
+DONE. N = 161,803 children; P = 13 core + 40 new = 53 features
+Out-of-school rate: 13.16%
+Most-missing new features (%):
+feature
+s_pvt_ptr                   60.73
+s_pvt_teacher_presence      60.72
+s_pvt_student_attendance    55.96
+v_electricity               48.68
+v_any_health_facility       46.67

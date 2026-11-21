@@ -1,0 +1,16 @@
+attribute,group,n,positives,negatives,out_of_school_rate,reliable
+gender,boys,99668,12159,87509,0.122,yes
+gender,girls,62135,9129,53006,0.1469,yes
+area,rural,101302,15182,86120,0.1499,yes
+area,urban,60501,6106,54395,0.1009,yes
+disability,disability,20670,3780,16890,0.1829,yes
+disability,no disability,141133,17508,123625,0.1241,yes
+bform,registered,94186,9504,84682,0.1009,yes
+bform,unregistered,67617,11784,55833,0.1743,yes
+poverty,bottom tier (<=2 assets),52698,9183,43515,0.1743,yes
+poverty,wealthier (>2 assets),109105,12105,97000,0.1109,yes
+province,Balochistan,32302,8415,23887,0.2605,yes
+province,Islamabad Capital Territory,807,52,755,0.0644,NO (fewer than 100 positives)
+province,Khyber Pakhtuknkhwa,35280,3846,31434,0.109,yes
+province,Punjab,49309,5230,44079,0.1061,yes
+province,Sindh,44105,3745,40360,0.0849,yes

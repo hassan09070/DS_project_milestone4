@@ -1,0 +1,6 @@
+step,rows
+raw child records,186358
+after filter: age 5-16,161803
+after filter: valid enrolment status,161803
+after filter: province within M3 frame,161803
+after filter: complete core features,161803

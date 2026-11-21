@@ -1,0 +1,215 @@
+Milestone 5: Training Instructions
+Enriched ASER 2025 dataset (horizontal join)
+Data Science for Social Good  |  Out-of-school children in Pakistan  |  Prepared by Rana Mohammad Sarib Khan  |  21 November 2026
+In one sentence:  same children as Milestone 4, many more columns per child. Your job is to find out whether the extra information fixes the model's underfitting and its blind spots, and to do it with exactly the same leakage-free setup as before.
+## 1. What this milestone asks
+In Milestone 4 the best model (XGBoost) reached a hold-out ROC-AUC of 0.732 (PR-AUC 0.266) on 29 unseen districts, and the logistic model's pseudo-R² was only 0.12. We concluded the model was underfitting: the 13 household features cannot see parents' education or anything about the schools themselves. The model also had two blind spots:
+Urban out-of-school children: recall 0.48 in urban areas vs 0.71 in rural areas.
+Children with disabilities: recall 0.54 vs 0.66, Disparate Impact ratio 0.75 (fails the 80% rule).
+ASER 2025 has now been released as six linked sheets (child, household, parents, village, government school, private school). Our instructor approved a horizontal join: we keep the same children and attach new information to each one. The research questions for this milestone are:
+Does the extra information improve prediction? Which block of information helps, and is the gain larger than chance?
+Does it shrink the blind spots? In particular urban dropouts and disabled children.
+What kind of problem is this? If school-side variables matter, being out of school is partly a supply problem (no school nearby, absent teachers), not only household poverty.
+Our instructor's guidance: don't treat the rubric as a checklist; do what adds value to the research. The rubric items are still covered below, adapted to this design.
+## 2. Building the dataset
+All six Excel files sit in D:\Habib Semesters\Semester 7\Data Science\Milestone 5. The script build_enriched_dataset.py reads them, rebuilds the 13 Milestone 3 features with the original rules, joins the new blocks, and writes everything to an enriched_output subfolder. It needs pandas, numpy and openpyxl.
+python build_enriched_dataset.py
+The dataset you receive has already been built; you only need to run this if the Excel files change. The dataset does not contain a train/test split: you create it from the Milestone 4 hold-out (Section 3.1).
+The first run is slow because the Excel files are large; the script caches them, so later runs take seconds.
+## 2.1 Output files
+## 2.2 Two checks before you train anything
+attrition.csv: the final row count should be 161,803. If the new release added children, the count will differ; write down why, and re-run the Milestone 4 baseline on the new rows before comparing anything.
+merge_report.csv and missingness.csv: see how well each block matched. On the first real run every block matched 98–100% of children; a big drop on a rerun means something changed in the files.
+## 3. What is the same as Milestone 3, and what is not
+The 13 core features keep the Milestone 3 names and cleaning rules, so the original training code runs on this file unchanged. The children, their district, outcome, age, sex, area, B-form, disability and province are identical to Milestone 3. The three household features (assets_n, digital_n, house) are not: they now come from the new household sheet, linked through ASER's household ID (see the data note below), so their values differ for many children.
+Data note: how children are linked.  Every child is joined to the household with the child's hhid (household, parent and core household features) and to the village and schools with the child's psu, exactly as ASER provides them. Every child matched and every key was unique. Our checks show ASER's IDs are not fully consistent: a child and their linked household agree on urban/rural only about 85% of the time, and a child and their village about 68%. These are issues in the source data, not in the merge. Report this as a data limitation in the write-up, and do not compare the new results directly with the Milestone 4 numbers: compare them with step B0 trained on this file.
+Child IDs are not unique in the 2025 release (about 2,500 repeats in the raw child sheet). The script removes exact duplicate rows and reports any remaining repeats. cid is only a label, so this does not affect training, but never join or de-duplicate on cid alone: use cid together with district.
+The manifest's features key holds the 13 core features, the same role as in the Milestone 3 manifest. If the old code reads a different key name, compare it with the old manifest and adjust that one line.
+## 3.1 Recreating the Milestone 4 hold-out
+Every Milestone 5 result is compared with Milestone 4, so the enriched model must be tested on exactly the same 29 districts. Use your existing Milestone 4 split code, with one important rule:
+Do not run the split on the enriched file.  StratifiedGroupKFold chooses districts from the data it is given. On a file with different columns or row order, the same code and the same seed can pick different districts. Run it on the Milestone 3 file, take the district names, and use those names to select rows in the enriched file.
+Load aser2025_training.csv (the Milestone 3/4 file) and run your Milestone 4 split code on it unchanged: same n_splits, shuffle and random_state.
+Save the test districts as a list.
+In the enriched file, rows whose district is in that list are the test set; everything else is training.
+m3 = pd.read_csv("aser2025_training.csv")
+# ... your Milestone 4 split code, unchanged, giving test_idx ...
+hold = sorted(m3.iloc[test_idx]["district"].unique())
+ 
+enr  = pd.read_csv("aser2025_enriched_training.csv")
+test = enr[enr["district"].isin(hold)]
+train = enr[~enr["district"].isin(hold)]
+ 
+assert len(hold) == 29 and len(test) == 32516 and test["out_of_school"].sum() == 4068
+assert train["district"].nunique() == 109 and len(train) == 129287
+The counts in the asserts are the Milestone 4 report's figures (test: 29 districts, 32,516 children, 4,068 out of school; train: 109 districts, 129,287 children). The children and their districts are the same as in Milestone 4, so these must match exactly. If any fail, the split is not the Milestone 4 one: stop and check.
+## 4. What is new: four feature blocks
+About 40 new columns in four blocks (the exact list is in the manifest). Each block also has a has_..._record column that is 1 when the child was matched to that sheet. These are legitimate features: they tell the model when information is absent. Full definitions are in data_dictionary.csv.
+Dropped for missing data:  a new feature is kept if it is at most 50% empty overall, or at most 50% empty among children whose PSU actually has that record (for example, private-school ratios only exist where a private school was surveyed, and has_pvt_school_record tells the model when it was not). Blank village yes/no answers are filled from the matching count question where possible. Features that fail the rule, such as v_gas and the government-school disaster-closure items, are removed. The decision for every feature is in missing_rule_decisions.csv; dropped features are also under dropped_high_missing in the manifest.
+Village and school variables have the same value for every child in a PSU. That is fine: the cross-validation groups by district, which is coarser than the PSU, so these values cannot leak across folds.
+## 4.1 Two notes on specific columns
+has_parent_record and has_village_record are probably 1 for every child, because the parent and village blocks matched 100% of children. A column that never changes carries no information. It does no harm, but you can drop both or ignore them; confirm with df[col].nunique() (a result of 1 means constant).
+v_n_schools_total is the sum of the other village school counts (government + private + PEF + NGO + special). That is fine for XGBoost. In logistic regression it makes the coefficients of the individual counts unreadable, so for the odds-ratio analysis leave out either v_n_schools_total or its component counts.
+## 5. Missing values: the biggest change from Milestone 3
+Milestone 3 had zero missing values. That is still true for the 13 core features (the script refuses to finish otherwise), so a NaN in a core column is a bug. The new blocks do contain missing values, for real reasons: a private school was surveyed in only about 40% of PSUs, a few PSUs had no government school surveyed, and some questions were left blank (out-of-range values were also set to missing). Rules:
+Never impute on the whole dataset before splitting. Imputation is fitted inside each training fold only, otherwise the test folds leak into training.
+XGBoost: pass the missing values as they are; it learns which way to send them.
+Logistic regression, MLP and any model that rejects NaN: put a median imputer with missing-value indicators at the front of the pipeline:
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+ 
+logit = Pipeline([
+    ("impute", SimpleImputer(strategy="median", add_indicator=True)),
+    ("scale",  StandardScaler()),
+    ("model",  LogisticRegression(penalty="l2", max_iter=2000)),
+])
+Read missingness.csv by area. If a block is mostly missing for urban children, it cannot help find urban dropouts, and the write-up should say so rather than present it as a finding.
+## 6. Columns that must never be added back
+These survey items exist only because a child is enrolled (or describe schooling outcomes), so they reveal the answer. The script excludes them on purpose.
+## 7. Training protocol
+## 7.1 Models
+XGBoost: the main model (best in Milestone 4). Reuse the Milestone 4 search space: max_depth 3–8, learning_rate 0.02–0.15 (log-uniform), up to 1,500 trees with early stopping (patience 50), min_child_weight 20–200, subsample and colsample_bytree 0.6–1.0, reg_lambda 0–10, scale_pos_weight in {1, 6.6}. 30 random draws with RandomizedSearchCV, scored on ROC-AUC.
+Logistic regression: for interpretation (odds ratios of the new variables). L2 penalty; tune C and class weighting as in Milestone 3.
+Optional: random forest and MLP, if time allows, so the Milestone 4 model table can be repeated in full.
+Early stopping uses an internal 10% slice of the training data only, never the validation fold, exactly as in Milestone 4.
+## 7.2 The main experiment: add one block at a time
+Train the same models five times, adding one block each time, always evaluated on the same 29 hold-out districts. The order is fixed in the manifest (block_order_for_ablation); do not reorder it after seeing results.
+import json, pandas as pd
+m  = json.load(open("feature_manifest.json"))
+df = pd.read_csv("aser2025_enriched_training.csv")
+ 
+steps, feats = {}, []
+for i, block in enumerate(m["block_order_for_ablation"]):
+    feats = feats + m["feature_blocks"][block]
+    steps[f"B{i}"] = list(feats)
+ 
+hold = [...]   # the 29 districts from Section 3.1
+test, train = df[df.district.isin(hold)], df[~df.district.isin(hold)]
+y, groups = train[m["target"]], train[m["group_col"]]
+Optional extension: from the full model, drop one block at a time (leave-one-block-out). That shows each block's unique contribution, which the cumulative ladder cannot separate from the order of addition.
+## 7.3 Metrics
+Report the Milestone 4 set for every step: accuracy, precision, recall, specificity, F1, ROC-AUC, PR-AUC, share of children flagged, and expected cost per 1,000 children at a 5:1 cost ratio. Report each at the default 0.5 cut-off and at the cost-tuned cut-off (searched from 0.05 to 0.95 on out-of-fold training predictions). Save every model's out-of-fold and hold-out predictions to CSV.
+## 7.4 Is the gain real?
+Resample the 29 hold-out districts with replacement 1,000 times (districts, not children, as in Milestone 4) and compute the ROC-AUC gain of each step over the previous one and of B4 over B0. Report the mean gain, the 95% interval and the share of resamples in which the gain was positive. A gain whose interval crosses zero is not a finding.
+## 7.5 Three-way comparison table
+The course asks for a three-way performance table. For this design it is:
+Columns: accuracy, precision, recall, F1, ROC-AUC (add PR-AUC). Setting 1 to 2 shows how much performance drops in districts the model has never seen; setting 2 to 3 shows what the new information recovers.
+## 7.6 Drift check (keep it short)
+There is no second survey wave, so drift is checked between places: training districts vs hold-out districts, and optionally one province against the rest.
+Two-sample KS test for numeric and count features (age, assets_n, digital_n, parents' education, school ratios and counts).
+Chi-square test for binary and categorical features.
+PSI for every feature (10 quantile bins from the training districts): below 0.10 stable, 0.10–0.25 moderate, above 0.25 large.
+With samples this large almost every p-value will be tiny, so report effect sizes (KS D, Cramér's V, PSI), not just significance.
+Overlaid density plots or bar charts for the 4–6 features with the largest PSI.
+Concept drift: compare calibration curves of the B4 model on training out-of-fold predictions and on the hold-out. If the relationship between features and outcome is stable, the curves should overlap.
+## 7.7 What drives the predictions
+XGBoost permutation importance on the hold-out (drop in ROC-AUC) and split-gain share, as in Milestone 4. SHAP values are a welcome extra.
+Logistic regression odds ratios with 95% confidence intervals for the new variables (standardised).
+Sum the importance by block (demand side: core + parents + household; supply side: village + schools). This answers research question 3 directly.
+## 7.8 Fairness re-audit
+Repeat the Milestone 4 audit (report Section 6) for the B4 model at its cost-tuned cut-off and put it side by side with B0. Use the same six attributes: gender, area, disability, B-form, poverty (assets_n ≤ 2) and province (vs Punjab, using the province column). For each:
+Recall (TPR) per group and the equal-opportunity gap (unprivileged minus privileged recall).
+Disparate impact ratio (flag rate unprivileged / privileged; 0.80–1.25 passes) and the demographic parity difference.
+Equalized odds: the larger of the recall gap and the false-positive-rate gap.
+95% intervals from the same district bootstrap.
+The two questions that matter most: did the disability gap close (Milestone 4: recall 0.54 vs 0.66, DI 0.75), and did urban recall improve (Milestone 4: 0.48)? Check whether s_any_disability_facility and the school variables play a role. Use subgroup_counts.csv to flag subgroups with fewer than 100 positives; Islamabad has no hold-out rows.
+## 8. What to hand back
+One notebook that runs top to bottom from aser2025_enriched_training.csv, with a fixed random seed (the same as Milestone 4).
+Block-ladder table (B0–B4) at both cut-offs, plus the bootstrap gain table.
+The three-way comparison table.
+Drift table (KS / chi-square / PSI with effect sizes) and the distribution plots.
+Feature importance figures and the block-level importance summary.
+Fairness table, B0 vs B4, with intervals.
+All predictions saved to CSV, and a short note of anything surprising or any decision you had to make.
+## 9. Common mistakes to avoid
+Questions about the data or the script: ask Sarib before changing anything in the build.
+
+[table 0]
+File | What it is
+aser2025_enriched_training.csv | The dataset to train on. One row per child aged 5–16 with a valid enrolment status.
+feature_manifest.json | Target, ID, group and weight columns, the 13 core features (key features), and the new feature blocks (key feature_blocks). Load column names from here; don't type them.
+data_dictionary.csv | Plain-English meaning, values and survey source of every column.
+attrition.csv | How the raw child records became the final rows.
+merge_report.csv | How many children each sheet matched onto.
+missingness.csv | % missing per feature, overall and split by rural/urban.
+missing_rule_decisions.csv | For every new feature: % missing overall, among children with the record, rural and urban, and whether it was kept.
+subgroup_counts.csv | Positives/negatives per fairness subgroup, with a flag for groups too small to trust.
+encoding_log.txt | Every decision the script made, in order. Use it to justify choices in the write-up.
+
+[table 1]
+Rule | Detail
+Rows | Children aged 5–16 with a valid enrolment status (C4 = 1, 2 or 3).
+Target | out_of_school = 1 if never enrolled or dropped out, 0 if currently enrolled. About 13.2% positives, so always stratify.
+Core features | age, female, urban, female_x_urban, bform, any_disability, assets_n (0–8), digital_n (0–5), house (1–3, ordinal), and four province dummies with Punjab as the reference.
+Province dummy names | province_Sindh, province_Khyber Pakhtuknkhwa, province_Balochistan, province_Islamabad Capital Territory. Two contain spaces and one keeps the original 'Pakhtuknkhwa' spelling: copy them from the manifest.
+Not features | cid (row ID), district (grouping only), weight (robustness checks only), province (metadata for fairness audits).
+Cross-validation | 5-fold StratifiedGroupKFold grouped by district inside the training districts.
+Hold-out | Exactly the same 29 districts as Milestone 4 (32,516 children). Built as in Section 3.1. Touch it once per final model.
+Thresholds | Chosen on out-of-fold training predictions (cost ratio 5:1), then applied once to the hold-out.
+
+[table 2]
+Column | Meaning | Values
+Parents (from the Parents sheet) | Parents (from the Parents sheet) | Parents (from the Parents sheet)
+mother_edu_yrs, father_edu_yrs | Completed years of education | 0–22
+mother_age, father_age | Age in years (implausible values set to missing) | years
+mother_employed | Mother works | 0/1
+mother_cnic, father_cnic | Parent holds a national ID card | 0/1
+has_parent_record | Child matched to a parent record | 0/1
+Household extras (from the Household sheet) | Household extras (from the Household sheet) | Household extras (from the Household sheet)
+safety_net_any, bisp | Receives any cash transfer / BISP | 0/1
+disaster_affected | Household hit by a natural disaster or flood | 0/1
+disaster_impact | Impact in the last year | 1 none, 2 moderate, 3 significant
+migrant_idp | Migrant, refugee or internally displaced | 0/1
+Village (the child's PSU, from the Village sheet) | Village (the child's PSU, from the Village sheet) | Village (the child's PSU, from the Village sheet)
+v_electricity | Village has electricity supply | 0/1
+v_has_govt_school, v_n_govt_schools | Government school present / how many | 0/1, count
+v_has_private_school, v_n_private_schools | Private school present / how many | 0/1, count
+v_n_pef_schools, v_n_ngo_schools, v_n_special_schools | Foundation, NGO and special-education schools | counts
+v_has_madrassa, v_n_madrassas | Madrassa present / how many | 0/1, count
+v_n_schools_total | All schools in the village | count
+v_any_health_facility | Any clinic, hospital, dispensary or maternity centre | 0/1
+has_village_record | Village questionnaire was answered for the child's PSU (some PSU rows are blank) | 0/1
+Schools (surveyed government and private schools in the PSU) | Schools (surveyed government and private schools in the PSU) | Schools (surveyed government and private schools in the PSU)
+s_govt_teacher_presence, s_pvt_teacher_presence | Teachers present / teachers appointed | 0–1
+s_govt_student_attendance, s_pvt_student_attendance | Students attending / students enrolled | 0–1
+s_govt_ptr, s_pvt_ptr | Pupil-teacher ratio | ratio
+s_any_girls_access | A surveyed school admits girls | 0/1
+s_any_functional_toilet, s_any_separate_toilets | Functional / separate girls' and boys' toilets | 0/1
+s_any_drinking_water, s_any_boundary_wall | Clean water / complete boundary wall | 0/1
+s_any_disability_facility | Ramp, friendly toilet, special staff or assistive devices | 0/1
+has_govt_school_record, has_pvt_school_record | A school of that type was surveyed in the PSU | 0/1
+
+[table 3]
+Survey item | Why it leaks
+C5–C13 | Grade, institution type, surveyed school, stipend (C8), tuition, test availability, reading and numeracy levels: all exist only for enrolled or tested children.
+H30a–f | Mode of travel to school: only answered for school-goers.
+H28 | Children's schooling affected by a disaster: presumes enrolment.
+H24 | Children use digital learning platforms: schooling behaviour (borderline, excluded to be safe).
+School enrolment and attendance counts | Used only as ratios (attendance rate, pupil-teacher ratio), never as raw counts.
+
+[table 4]
+Step | Features | Purpose
+B0 | 13 core | Baseline on this file. Expect a different score from Milestone 4's 0.732 because three household features now come from the new household sheet. Every later step is compared with this B0, not with Milestone 4.
+B1 | B0 + parents | Does parents' education help?
+B2 | B1 + household extras | Safety nets, disasters, displacement.
+B3 | B2 + village | Supply side: are there schools nearby?
+B4 | B3 + schools (all features) | Supply side: are those schools any good?
+
+[table 5]
+Setting | Model | Evaluated on
+1. Initial model, initial data | B0 (Milestone 4 features) | Cross-validation on the 109 training districts
+2. Initial model, new data (zero-shot) | B0, not retrained | The 29 unseen hold-out districts
+3. Retrained enriched model | B4 (all features) | The same 29 hold-out districts
+
+[table 6]
+Mistake | Do this instead
+Typing column names by hand | Load them from feature_manifest.json; two province names contain spaces.
+Imputing or scaling before the split | Put the imputer and scaler inside the pipeline.
+Re-running the split on the enriched file | Take the 29 districts from the Milestone 3 file (Section 3.1), then filter the enriched file by name.
+Choosing a cut-off on the hold-out | Choose on out-of-fold training predictions, then apply once.
+Plain KFold or train_test_split | StratifiedGroupKFold grouped by district.
+Using cid, district, weight or province as features | They are IDs, groups or metadata only.
+Adding back an excluded survey item | See Section 6; it would leak the target.
+Reordering blocks after seeing results | Keep the manifest order and report every step.
+Treating a tiny AUC gain as a result | Report the district-bootstrap interval with every gain.

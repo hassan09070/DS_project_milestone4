@@ -1,0 +1,59 @@
+column,block,description,values,source
+cid,id,"Child ID (row identifier, never a feature)",string/int,Child sheet: cid
+district,group,"District name. Group for StratifiedGroupKFold, never a feature",text,Child sheet: dist
+weight,weight,ASER sampling weight (robustness checks only),> 0,Child sheet: wt
+out_of_school,target,"1 = never enrolled or dropped out, 0 = currently enrolled",0/1,C4
+age,m4_core,Child's age,5-16,C1
+female,m4_core,Child's sex,"1 female, 0 male",C2
+urban,m4_core,Area type,"1 urban, 0 rural",area
+female_x_urban,m4_core,Interaction female x urban,0/1,derived
+bform,m4_core,Registered with NADRA (B-form),"1 yes, 0 no",C3
+any_disability,m4_core,A lot of difficulty / cannot do in any of 6 functioning domains,0/1,C14-C19
+assets_n,m4_core,"Household asset count (toilet, TV, PC, radio, solar, electricity, car, bike)",0-8,"H9-H14, HH12-HH13"
+digital_n,m4_core,"Digital access count (smartphone, mobile, WhatsApp, SMS, internet)",0-5,HH7-HH11
+house,m4_core,Housing quality (ordinal),"1 kachha, 2 semi-pacca, 3 pacca",HH14
+province_Sindh,m4_core,1 if child is from Sindh (Punjab = reference),True/False,prov
+province_Khyber Pakhtuknkhwa,m4_core,1 if child is from Khyber Pakhtuknkhwa (Punjab = reference),True/False,prov
+province_Balochistan,m4_core,1 if child is from Balochistan (Punjab = reference),True/False,prov
+province_Islamabad Capital Territory,m4_core,1 if child is from Islamabad Capital Territory (Punjab = reference),True/False,prov
+mother_edu_yrs,parents,Mother's completed years of education,0-22,CM107
+father_edu_yrs,parents,Father's completed years of education,0-22,CF103
+mother_age,parents,Mother's age,12-90,CM103
+father_age,parents,Father's age,14-100,CF101
+mother_employed,parents,Mother is employed,0/1,CM109
+mother_cnic,parents,Mother has a CNIC,0/1,CM108
+father_cnic,parents,Father has a CNIC,0/1,CF104
+has_parent_record,parents,Child matched to a parent record,0/1,derived
+safety_net_any,household_extra,"Household receives any cash transfer / safety net (BISP, Ehsaas, PSPA, Akhuwat, other)",0/1,H21a-e
+bisp,household_extra,Household receives BISP,0/1,H21a
+disaster_affected,household_extra,Household affected by a natural disaster/flood,0/1,H26
+disaster_impact,household_extra,Disaster impact in the last year (ordinal),"1 none, 2 moderate, 3 significant",H27
+migrant_idp,household_extra,Household is migrant / refugee / IDP,0/1,H29
+v_electricity,village,Village/block has electricity supply,0/1,V04
+v_has_govt_school,village,Government school in village,0/1,V06a
+v_n_govt_schools,village,Number of government schools in village,count,V06b
+v_has_private_school,village,Private school in village,0/1,V07a
+v_n_private_schools,village,Number of purely private schools,count,V07b
+v_n_pef_schools,village,Number of PEF/foundation schools,count,V07c
+v_n_ngo_schools,village,Number of NGO/trust schools,count,V07d
+v_n_special_schools,village,Number of special-education institutes,count,V07e
+v_has_madrassa,village,Madrassa in village,0/1,V08a
+v_n_madrassas,village,Number of madrassas,count,V08b
+v_n_schools_total,village,All schools in village (govt + private + PEF + NGO + special),count,derived
+v_any_health_facility,village,"Any clinic, hospital, dispensary or maternity centre",0/1,V09a-V12a
+has_village_record,village,Child's PSU has at least one answered village question,0/1,derived
+s_govt_teacher_presence,school,Govt school: present / appointed teaching staff,0-1,GSS42/GSS41
+s_govt_student_attendance,school,Govt school: attending / enrolled students,0-1,GSATTANDANCE/GSENR
+s_govt_ptr,school,Govt school pupil-teacher ratio,0-500,GSENR/GSS41
+has_govt_school_record,school,A govt school was surveyed in the child's PSU,0/1,derived
+s_pvt_teacher_presence,school,Private school: present / appointed teaching staff,0-1,PSS42/PSS41
+s_pvt_student_attendance,school,Private school: attending / enrolled students,0-1,PSATTANDANCE/PSENR
+s_pvt_ptr,school,Private school pupil-teacher ratio,0-500,PSENR/PSS41
+has_pvt_school_record,school,A private school was surveyed in the child's PSU,0/1,derived
+s_any_girls_access,school,A surveyed school admits girls (girls-only or co-ed),0/1,GSS1002/PSS1002
+s_any_functional_toilet,school,A surveyed school has functional student toilets,0/1,GSS7016/PSS7016
+s_any_separate_toilets,school,A surveyed school has separate girls/boys toilets,0/1,GSS7017/PSS7017
+s_any_drinking_water,school,A surveyed school has clean drinking water,0/1,GSS7019/PSS7019
+s_any_boundary_wall,school,A surveyed school has a complete boundary wall,0/1,GSS7004/PSS7004
+s_any_disability_facility,school,A surveyed school has ramp / friendly toilet / special health officer / special staff / assistive devices,0/1,GSS3001-3005/PSS3001-3005
+province,meta,Province name (for fairness audits; the model uses the dummies),text,prov

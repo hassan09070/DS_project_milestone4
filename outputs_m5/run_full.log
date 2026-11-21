@@ -1,0 +1,3 @@
+[split] hold-out 29 districts, 32,516 rows, 4,068 positives; train 109 districts, 129,287 rows
+[features] constant dropped ['has_parent_record', 'has_village_record', 's_pvt_student_attendance']; steps B0=13, B1=20, B2=25, B3=37, B4=50
+[tune] B0 (13 features): XGBoost ...

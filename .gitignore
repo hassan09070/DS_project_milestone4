@@ -3,3 +3,7 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 outputs/run_full.log
+outputs_m5/predictions/nb_pred_*
+outputs_m5/run_full.log
+outputs_m5/nb_exec.log
+outputs_m5/predictions/*.csv

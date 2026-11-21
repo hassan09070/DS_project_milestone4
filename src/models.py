@@ -170,3 +170,16 @@ BASELINES = ("logreg", "tree", "rf")                 # Milestone 3 models, repro
 ADVANCED = ("xgb", "mlp")                            # Milestone 4 models, tuned here
 ALL_MODELS = (*BASELINES, *ADVANCED)
 MODEL_NAMES.update({"xgb": "XGBoost (gradient boosting)", "mlp": "Neural network (MLP)"})
+
+
+# ----------------------------------------------------------------------------- Milestone 5 additions
+from sklearn.impute import SimpleImputer
+
+
+def build_logreg_impute() -> Pipeline:
+    """Logistic regression for a file with missing values: median imputer with missing indicators, fitted inside each fold."""
+    return Pipeline([
+        ("impute", SimpleImputer(strategy="median", add_indicator=True)),
+        ("scale", StandardScaler()),
+        ("clf", LogisticRegression(solver="lbfgs", max_iter=5000, random_state=RANDOM_STATE)),
+    ])

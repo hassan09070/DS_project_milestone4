@@ -1,0 +1,6 @@
+block,grain,key,sheet_rows,children_matched,match_rate
+core_household_items,household,prov_k+dist_k+psu_k+hhid_k,117058,186358,1.0
+parents,household,prov_k+dist_k+psu_k+hhid_k,117058,161803,1.0
+household_extra,household,prov_k+dist_k+psu_k+hhid_k,117058,161803,1.0
+village,psu,prov+dist+psu,5863,161803,1.0
+school,psu,prov+dist+psu,8316,158672,0.9806

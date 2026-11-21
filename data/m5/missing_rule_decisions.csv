@@ -1,0 +1,44 @@
+feature,block,pct_missing_all,pct_missing_with_record,pct_missing_rural,pct_missing_urban,decision
+mother_edu_yrs,parents,13.48,13.48,14.02,12.58,kept
+father_edu_yrs,parents,12.06,12.06,12.58,11.19,kept
+mother_age,parents,14.17,14.17,14.91,12.92,kept
+father_age,parents,14.99,14.99,15.79,13.65,kept
+mother_employed,parents,15.01,15.01,15.58,14.05,kept
+mother_cnic,parents,27.14,27.14,28.36,25.11,kept
+father_cnic,parents,10.03,10.03,10.38,9.46,kept
+has_parent_record,parents,0.0,,0.0,0.0,kept
+safety_net_any,household_extra,0.0,,0.0,0.0,kept
+bisp,household_extra,3.98,,4.14,3.71,kept
+disaster_affected,household_extra,4.64,,4.81,4.36,kept
+disaster_impact,household_extra,1.85,,2.09,1.46,kept
+migrant_idp,household_extra,4.45,,4.75,3.93,kept
+v_electricity,village,48.68,48.68,49.31,47.65,kept
+v_gas,village,69.17,69.17,72.16,64.17,DROPPED
+v_has_govt_school,village,0.0,0.0,0.0,0.0,kept
+v_n_govt_schools,village,0.0,0.0,0.0,0.0,kept
+v_has_private_school,village,0.0,0.0,0.0,0.0,kept
+v_n_private_schools,village,0.0,0.0,0.0,0.0,kept
+v_n_pef_schools,village,0.38,0.38,0.6,0.0,kept
+v_n_ngo_schools,village,0.38,0.38,0.6,0.0,kept
+v_n_special_schools,village,0.39,0.39,0.62,0.0,kept
+v_has_madrassa,village,0.0,0.0,0.0,0.0,kept
+v_n_madrassas,village,0.01,0.01,0.02,0.0,kept
+v_n_schools_total,village,0.0,0.0,0.0,0.0,kept
+v_any_health_facility,village,46.67,46.67,48.59,43.47,kept
+has_village_record,village,0.0,,0.0,0.0,kept
+s_govt_teacher_presence,school,26.52,23.64,25.37,28.45,kept
+s_govt_student_attendance,school,9.25,5.69,8.19,11.02,kept
+s_govt_ptr,school,27.29,24.44,26.12,29.25,kept
+s_govt_disaster_closure,school,85.04,84.46,85.13,84.9,DROPPED
+s_govt_closure_days,school,87.33,86.83,86.7,88.39,DROPPED
+has_govt_school_record,school,0.0,,0.0,0.0,kept
+s_pvt_teacher_presence,school,60.72,18.89,64.99,53.57,kept (gaps explained by record indicator)
+s_pvt_student_attendance,school,55.96,9.05,61.09,47.36,kept (gaps explained by record indicator)
+s_pvt_ptr,school,60.73,18.91,65.01,53.57,kept (gaps explained by record indicator)
+has_pvt_school_record,school,0.0,,0.0,0.0,kept
+s_any_girls_access,school,1.94,0.0,1.74,2.26,kept
+s_any_functional_toilet,school,1.94,0.0,1.74,2.26,kept
+s_any_separate_toilets,school,1.94,0.0,1.74,2.26,kept
+s_any_drinking_water,school,1.94,0.0,1.74,2.26,kept
+s_any_boundary_wall,school,1.94,0.0,1.74,2.26,kept
+s_any_disability_facility,school,1.94,0.0,1.74,2.26,kept

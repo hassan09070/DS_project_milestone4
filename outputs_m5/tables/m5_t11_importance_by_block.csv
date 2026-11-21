@@ -1,0 +1,6 @@
+block,gain_share,perm_auc_drop,n_features,side,block_label
+m4_core,0.5498914,0.1434661038291117,13,demand,Core (Milestone 3/4 features)
+parents,0.061431687,-0.0009310986119822617,7,demand,Parents
+household_extra,0.061734807,0.0009588273603519659,5,demand,Household extras
+village,0.1542541,-0.005052807973118745,12,supply,Village (supply)
+school,0.17268799,-0.0027293878088252344,13,supply,Schools (supply)
