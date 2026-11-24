@@ -1,0 +1,8 @@
+feature,children_with_code,share_children,psus_with_code,max_value,max_plausible
+v_n_govt_schools,0,0.0,,56.0,56.0
+v_n_private_schools,0,0.0,,80.0,80.0
+v_n_pef_schools,21,0.00012978745758731298,,99.0,60.0
+v_n_ngo_schools,21,0.00012978745758731298,,99.0,50.0
+v_n_special_schools,21,0.00012978745758731298,,99.0,20.0
+v_n_madrassas,56,0.00034609988689950126,,300.0,40.0
+v_n_schools_total,41,0.00025339456005142054,,303.0,90.0

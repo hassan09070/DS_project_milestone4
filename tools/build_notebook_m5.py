@@ -3,7 +3,7 @@
     .venv/bin/python tools/build_notebook_m5.py
     .venv/bin/jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 Milestone05_EnrichedData.ipynb
 
-The notebook imports src/ and replays m5_run_all.py in the brief's order: hold-out recreation, blocks, model ladder, bootstrap
+The notebook imports src/ and replays m5_run_all.py in the training protocol's order: hold-out recreation, blocks, model ladder, bootstrap
 gains, leave-one-block-out, three-way table, drift, importance, fairness re-audit, export. One-line purpose comment per code cell.
 """
 import nbformat as nbf
@@ -17,7 +17,9 @@ code = lambda s: cells.append(nbf.v4.new_code_cell(s.strip()))
 md("""
 # Milestone 05 - Enriched ASER 2025 (horizontal join): does richer information fix the model?
 
-**Same children and districts as Milestone 4, 40 more columns per child** (parents, household extras, village, schools).
+**Same children and districts as Milestone 4, 40 more columns per child** (parents, household extras, village, schools). The child-level
+variables are identical to the Milestone 3 file as a set; the three household features now come through ASER's household-ID join, and that
+join is imperfect (a child and its linked household agree on urban/rural about 85% of the time), which bears on how the results are read.
 Three questions: (1) does the extra information improve prediction, which block helps, and is the gain larger than chance?
 (2) does it shrink the blind spots (urban dropouts, children with disabilities)? (3) is being out of school partly a supply problem?
 
@@ -58,11 +60,12 @@ assert enr[C5.CORE_FEATURES].isna().sum().sum() == 0
 print("hold-out:", len(hold), "districts,", len(te), "children,", int(te.out_of_school.sum()), "out of school | train:", tr.district.nunique(), "districts,", len(tr))
 """)
 code("""
-# Comparability with the Milestone 3 file: district totals identical, child rows inside districts not aligned (ASER ID inconsistency)
-a = enr.groupby("district").out_of_school.agg(["size", "sum"]); b = m3.groupby("district").out_of_school.agg(["size", "sum"])
-print("district totals identical:", bool((a.sort_index().values == b.sort_index().values).all()))
-e2 = enr.sort_values(["district", "cid"]).reset_index(drop=True); m2 = m3.sort_values(["district", "cid"]).reset_index(drop=True)
-print({c: round(float((e2[c].values == m2[c].values).mean()), 3) for c in ("out_of_school", "age", "female", "urban", "assets_n", "house")})
+# Comparability with the Milestone 3 file, compared as SETS (row order means nothing: ASER child IDs do not link the sheets)
+import m5_data_checks as DC
+chk = DC.compute(m3, enr)
+print("every child-level variable identical to Milestone 3 as a joint multiset:", chk["child_level_joint_multiset_identical"])
+print("children carrying a 99/300 code in a village count:", chk["children_with_any_village_code"], "| private-school attendance ratio values:", chk["pvt_attendance"]["unique_values"])
+pd.DataFrame(chk["set_comparison"])[["variable", "level", "identical_as_set", "districts_identical_as_set", "districts_total", "total_variation_distance"]]
 """)
 md("## 2. Feature blocks and missing values")
 code("""

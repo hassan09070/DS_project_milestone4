@@ -1,0 +1,7 @@
+sheet,grain,rows,join_key,used_for,children_matched
+Child,child,186358,-,"the modelling frame: 161,803 children aged 5-16 with a valid enrolment status",1.0
+Household,household,117058,prov + dist + psu + hhid,"asset count, digital count, housing (the three household core features) and the household-extras block",1.0
+Parents,household,117058,prov + dist + psu + hhid,parents block,1.0
+Village,PSU (area),5863,prov + dist + psu,village block,1.0
+Govtschool,PSU (area),5632,prov + dist + psu,government-school part of the schools block,0.9806
+Pvtschool,PSU (area),2684,prov + dist + psu,private-school part of the schools block,0.9806

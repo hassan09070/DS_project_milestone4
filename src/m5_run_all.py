@@ -3,7 +3,7 @@
     .venv/bin/python src/m5_run_all.py            # ~1 h (five XGBoost random searches)
     M5_QUICK=1 .venv/bin/python src/m5_run_all.py # smoke test (2 draws, 50 bootstrap draws)
 
-Rules from the brief, all asserted or enforced in code: the hold-out districts come from running the Milestone 4 split on the
+Rules from the training protocol, all asserted or enforced in code: the hold-out districts come from running the Milestone 4 split on the
 Milestone 3 file and are then selected BY NAME in the enriched file; blocks are added in the manifest order; imputation lives
 inside the pipelines; cut-offs are chosen on training out-of-fold predictions and applied once to the hold-out.
 """
@@ -27,6 +27,7 @@ from sklearn.preprocessing import StandardScaler
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as C                                     # noqa: E402  Milestone 4 constants
 import m5_config as C5                                 # noqa: E402
+import m5_data_checks as DC                            # noqa: E402
 import m5_drift as D                                   # noqa: E402
 import m5_plots as P5                                  # noqa: E402
 import evaluate as ev                                  # noqa: E402
@@ -63,14 +64,14 @@ def main() -> dict:
     assert tr[C5.GROUP_COL].nunique() == C5.M4_HOLDOUT["train_districts"] and len(tr) == C5.M4_HOLDOUT["train_rows"]
     assert enr[C5.CORE_FEATURES].isna().sum().sum() == 0, "NaN in a core feature is a bug"
     pd.DataFrame({"district": hold}).to_csv(T / "m5_t00_holdout_districts.csv", index=False)
-    # child-level comparability check (the brief's data note): same district totals, but rows inside districts do not line up
-    a = enr.groupby(C5.GROUP_COL)[C5.TARGET].agg(["size", "sum"]); b = m3.groupby(C.GROUP_COL)[C.TARGET].agg(["size", "sum"])
-    same_totals = bool((a.sort_index().values == b.sort_index().values).all())
-    e2 = enr.sort_values([C5.GROUP_COL, C5.ID_COL]).reset_index(drop=True); m2 = m3.sort_values([C.GROUP_COL, C.ID_COL]).reset_index(drop=True)
-    row_agree = {c: float(np.mean(e2[c].values == m2[c].values)) for c in ("out_of_school", "age", "female", "urban", "bform", "any_disability", "assets_n", "digital_n", "house")}
-    R["comparability"] = {"district_totals_identical_to_m3": same_totals, "cid_multiset_identical": bool(e2[[C5.GROUP_COL, C5.ID_COL]].equals(m2[[C.GROUP_COL, C.ID_COL]])),
-                          "row_level_agreement_when_sorted_by_district_cid": row_agree,
-                          "note": "District-level rows and positives match Milestone 3 exactly, so the 29-district hold-out is the Milestone 4 one. Child IDs do not line up row by row (ASER IDs are not consistent across sheets), so no child-level comparison with Milestone 4 is made; every comparison is with B0 on this file."}
+    # comparability with the Milestone 3 file, compared as SETS: ASER child IDs do not link the sheets, so row-by-row comparison is meaningless
+    R["data_checks"] = DC.compute(m3, enr)
+    R["comparability"] = {"district_totals_identical_to_m3": bool(R["data_checks"]["child_level_joint_multiset_identical"]),
+                          "child_level_joint_multiset_identical": R["data_checks"]["child_level_joint_multiset_identical"],
+                          "household_features_identical": {r["variable"]: r["identical_as_set"] for r in R["data_checks"]["set_comparison"] if r["level"] == "household"},
+                          "note": "Every child-level variable (district, outcome, age, sex, area, B-form, disability, province) is identical to Milestone 3 as a multiset, "
+                                  "so the 29-district hold-out is the Milestone 4 one. Only the three household features differ: they now arrive through the household-ID "
+                                  "join. Child IDs do not link the sheets, so no child-level comparison with Milestone 4 is made; every comparison is with B0 on this file."}
     print(f"[split] hold-out {len(hold)} districts, {len(te):,} rows, {int(te[C5.TARGET].sum()):,} positives; train {tr[C5.GROUP_COL].nunique()} districts, {len(tr):,} rows")
 
     # ================================================================== 2. feature steps (manifest order); drop constant columns
