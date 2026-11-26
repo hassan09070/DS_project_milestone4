@@ -151,6 +151,7 @@ feats = steps["B4"]
 numeric = [f for f in feats if f not in C5.BINARY_FEATURES and f not in C5.ORDINAL_AS_CATEGORICAL]; categorical = [f for f in feats if f not in numeric]
 drift = D.psi_table(tr, te, feats, C5.PSI_BINS, C5.PSI_BANDS).merge(pd.concat([D.ks_table(tr, te, numeric), D.chi2_table(tr, te, categorical)]), on="feature", how="left")
 display(drift.head(12)); print(drift.psi_band.value_counts().to_dict())
+display(Image(P5.single_feature_drift_plot(tr, te, "v_n_govt_schools", float(drift.set_index("feature").loc["v_n_govt_schools", "psi"]), "Government schools in the child's village")))
 display(Image(P5.drift_density_plots(tr, te, list(drift.feature.head(6)), dict(zip(drift.feature, drift.psi)))))
 t_oof, t_ho = D.calibration_table(ytr, oof[("xgb", "B4")]), D.calibration_table(yte, proba[("xgb", "B4")])
 display(Image(P5.calibration_plot(t_oof, t_ho, D.expected_calibration_error(ytr, oof[("xgb", "B4")]), D.expected_calibration_error(yte, proba[("xgb", "B4")]), "B4 calibration: training OOF vs hold-out")))

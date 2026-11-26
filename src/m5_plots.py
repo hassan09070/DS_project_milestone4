@@ -128,3 +128,25 @@ def threeway_plot(tw: pd.DataFrame) -> str:
     ax.set_xticks(x); ax.set_xticklabels(["ROC-AUC", "PR-AUC", "Recall", "Precision", "F1"]); ax.set(ylim=(0, 1), title="Three-way comparison, XGBoost at cost-tuned cut-offs")
     ax.legend(fontsize=8)
     return _save(fig, "m5_fig7_threeway")
+
+
+def single_feature_drift_plot(tr: pd.DataFrame, te: pd.DataFrame, col: str, psi: float, label: str, cap: int = 9, fname: str | None = None) -> str:
+    """One count feature, training vs hold-out districts: share of children at each count, counts of `cap` or more pooled."""
+    a, b = tr[col].dropna(), te[col].dropna()
+    def shares(s):
+        s = s.clip(upper=cap); return s.value_counts(normalize=True).reindex(range(cap + 1), fill_value=0)
+    pa, pb = shares(a), shares(b)
+    x = np.arange(cap + 1); w = 0.38
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    ba = ax.bar(x - w / 2, pa, w, label=f"training districts (n = {len(a):,}, mean {a.mean():.2f})", color="#1f77b4")
+    bb = ax.bar(x + w / 2, pb, w, label=f"hold-out districts (n = {len(b):,}, mean {b.mean():.2f})", color="#ff7f0e")
+    for bars, vals in ((ba, pa), (bb, pb)):
+        for r, v in zip(bars[:4], vals[:4]):                               # direct labels on the four largest classes only
+            ax.text(r.get_x() + r.get_width() / 2, v + 0.006, f"{v:.0%}", ha="center", va="bottom", fontsize=8, color="#333")
+    ax.set_xticks(x); ax.set_xticklabels([str(i) for i in range(cap)] + [f"{cap}+"])
+    ax.set(xlabel=label, ylabel="Share of children", ylim=(0, max(pa.max(), pb.max()) * 1.18))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0, decimals=0))
+    ax.grid(axis="y", color="#e5e5e5"); ax.grid(axis="x", visible=False); sns.despine(ax=ax, left=True)
+    ax.set_title(f"{label}: training vs hold-out districts (PSI = {psi:.3f}, KS D = {abs(np.subtract(*[np.searchsorted(np.sort(s), np.arange(0, cap + 1), side='right') / len(s) for s in (a, b)])).max():.3f})", fontsize=11)
+    ax.legend(fontsize=9, frameon=False, loc="upper right")
+    return _save(fig, fname or f"m5_fig5b_drift_{col}")

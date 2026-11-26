@@ -183,6 +183,7 @@ def main() -> dict:
     psi_prov = D.psi_table(rest, bal, feats_all, C5.PSI_BINS, C5.PSI_BANDS); save(psi_prov, "m5_t08b_psi_balochistan_vs_rest"); R["psi_province_top"] = psi_prov.head(10).round(4).to_dict(orient="records")
     top = list(drift.feature.head(C5.TOP_DRIFT_PLOTS))
     fig_drift = P5.drift_density_plots(tr, te, top, dict(zip(drift.feature, drift.psi)))
+    fig_drift_govt = P5.single_feature_drift_plot(tr, te, "v_n_govt_schools", float(drift.set_index("feature").loc["v_n_govt_schools", "psi"]), "Government schools in the child's village")
     tab_oof = D.calibration_table(ytr, oof[("xgb", "B4")]); tab_ho = D.calibration_table(yte, proba[("xgb", "B4")])
     ece_oof, ece_ho = D.expected_calibration_error(ytr, oof[("xgb", "B4")]), D.expected_calibration_error(yte, proba[("xgb", "B4")])
     tab_oof.insert(0, "set", "train_oof"); tab_ho.insert(0, "set", "holdout"); cal = pd.concat([tab_oof, tab_ho]); save(cal, "m5_t09_calibration_B4")
@@ -260,7 +261,7 @@ def main() -> dict:
 
     # ================================================================== 11. figures + results
     figs = {"ladder": P5.ladder_plot(ladder, gains, NAMES), "gain_xgb": P5.gain_plot(gains, "xgb", NAMES["xgb"]), "gain_logreg": P5.gain_plot(gains, "logreg", NAMES["logreg"]),
-            "importance": fig_imp, "block_importance": fig_blk, "drift": fig_drift, "calibration": fig_cal, "threeway": P5.threeway_plot(tw),
+            "importance": fig_imp, "block_importance": fig_blk, "drift": fig_drift, "drift_govt": fig_drift_govt, "calibration": fig_cal, "threeway": P5.threeway_plot(tw),
             "fair_eopp": P5.fairness_b0_b4(ax, "eopp_gap", 0.0, "Equal-opportunity gap: TPR(unprivileged) - TPR(privileged)", "m5_fig8_fairness_eopp"),
             "fair_di": P5.fairness_b0_b4(ax, "di_ratio", 1.0, "Disparate-impact ratio: flag rate(unprivileged) / flag rate(privileged)", "m5_fig9_fairness_di"),
             "roc_pr": None}

@@ -303,7 +303,8 @@ def main():
     dt = drift.head(15)[["feature", "psi", "psi_band", "test", "effect_size", "train_mean", "holdout_mean", "pct_missing_train", "pct_missing_holdout"]].copy()
     dt.columns = ["Feature", "PSI", "Band", "Test", "Effect size (D or V)", "Mean (train)", "Mean (hold-out)", "% missing (train)", "% missing (hold-out)"]
     add_table(doc, dt, caption=f"Table 10. The fifteen features with the largest PSI between training and hold-out districts (all {ds['n_features']}, with blocks and p-values, in outputs_m5/tables/m5_t08_drift_train_vs_holdout.csv)", font=8)
-    add_fig(doc, figs["drift"], "Figure 4. Distributions in training and hold-out districts for the features with the largest PSI.")
+    add_fig(doc, figs["drift_govt"], "Figure 4. Government schools in the child's village, training against hold-out districts: share of children at each count (nine or more pooled). "
+                                     "The hold-out districts have fewer villages with no government school and more with two. The same comparison for the six largest-PSI features is in outputs_m5/figures/m5_fig5_drift_densities.png.", 6.0)
     para(doc,
         f"Covariate drift is small: of {ds['n_features']} features, {ds['stable']} are stable, {ds['moderate']} moderate and {ds['large']} large by PSI; the median PSI is "
         f"{ds['median_psi']:.3f} and the largest is {ds['max_psi']:.2f} ({ds['max_psi_feature']}). The hold-out districts have somewhat more schools per village and "

@@ -5278,7 +5278,8 @@
   "threeway": "/Users/hassan/Downloads/ds_project/milestone4/outputs_m5/figures/m5_fig7_threeway.png",
   "fair_eopp": "/Users/hassan/Downloads/ds_project/milestone4/outputs_m5/figures/m5_fig8_fairness_eopp.png",
   "fair_di": "/Users/hassan/Downloads/ds_project/milestone4/outputs_m5/figures/m5_fig9_fairness_di.png",
-  "roc_pr": "/Users/hassan/Downloads/ds_project/milestone4/outputs_m5/figures/fig1_roc_pr_curves.png"
+  "roc_pr": "/Users/hassan/Downloads/ds_project/milestone4/outputs_m5/figures/fig1_roc_pr_curves.png",
+  "drift_govt": "/Users/hassan/Downloads/ds_project/milestone4/outputs_m5/figures/m5_fig5b_drift_v_n_govt_schools.png"
  },
  "runtime_sec": 2754.4,
  "data_checks": {
