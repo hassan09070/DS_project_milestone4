@@ -1,10 +1,11 @@
 """Poster figures P1-P5 at 300 DPI, sized to the poster slots (mm).
 
-P1  out-of-school rate by province, 95% CI                 175 x 72 mm   (training file, district bootstrap)
-P2  ROC curves, five models, hold-out districts            85 x 55 mm    (M4 models refitted from stored best params)
-P3  XGBoost confusion matrix at cut-off 0.53, hold-out      85 x 55 mm    (counts checked against t10)
-P4  fairness-cost Pareto frontier, residential area        175 x 57 mm   (t25_pareto_frontier.csv)
-P5  block-ladder ROC-AUC gains, XGBoost, 95% CI             175 x 57 mm   (outputs_m5/tables/m5_t05_bootstrap_gains.csv)
+P1  out-of-school rate by province, 95% CI                 6.9 x 3.1 in   (training file, district bootstrap)
+P2  ROC curves, five models, hold-out districts            3.35 x 2.45 in (M4 models refitted from stored best params)
+P3  XGBoost confusion matrix at cut-off 0.53, hold-out      3.35 x 2.45 in (counts checked against t10)
+P4  fairness-cost Pareto frontier, residential area        6.9 x 2.5 in   (t25_pareto_frontier.csv)
+P5  block-ladder ROC-AUC gains, XGBoost, 95% CI             6.9 x 2.5 in   (outputs_m5/tables/m5_t05_bootstrap_gains.csv)
+Poster type sizes: axis labels 16, ticks 14, legends 11-12; saved with bbox_inches="tight".
 
 Run:  .venv/bin/python tools/poster_plots.py          outputs -> outputs/poster/P*.png (+ .pdf)
 """
@@ -49,22 +50,29 @@ plt.rcParams.update({
 })
 
 
-def new_fig(w_mm: float, h_mm: float, base_font: float):
+LAB, TICK, LEG = 16, 14, 11.5
+
+
+def new_fig(w_in: float, h_in: float, base_font: float = TICK):
     plt.rcParams["font.size"] = base_font
-    fig, ax = plt.subplots(figsize=(w_mm * MM, h_mm * MM), layout="constrained")
-    ax.tick_params(length=2, width=0.5, pad=1.5)
+    fig, ax = plt.subplots(figsize=(w_in, h_in), layout="constrained")
+    ax.tick_params(length=3, width=0.6, pad=2, labelsize=TICK)
     return fig, ax
 
 
 def save(fig, name: str) -> None:
     for ext in ("png", "pdf"):
-        fig.savefig(OUT / f"{name}.{ext}", dpi=DPI)
-    w, h = fig.get_size_inches()
-    print(f"  {name}: {w*25.4:.0f} x {h*25.4:.0f} mm -> {w*DPI:.0f} x {h*DPI:.0f} px")
+        fig.savefig(OUT / f"{name}.{ext}", dpi=DPI, bbox_inches="tight", pad_inches=0.02)
+    from PIL import Image
+    w, h = Image.open(OUT / f"{name}.png").size
+    print(f"  {name}: canvas {fig.get_size_inches()[0]:.2f} x {fig.get_size_inches()[1]:.2f} in -> saved {w} x {h} px ({w/DPI:.2f} x {h/DPI:.2f} in after tight crop)")
     plt.close(fig)
 
 
 # ----------------------------------------------------------------------------- P1 province rates
+PROV_SHORT = {"Punjab": "Punjab", "Sindh": "Sindh", "Khyber Pakhtuknkhwa": "KP", "Balochistan": "Balochistan", "Islamabad Capital Territory": "ICT"}
+
+
 def p1_province_rates(df: pd.DataFrame, n_boot: int = 2000, seed: int = C.RANDOM_STATE) -> None:
     pc = [c for c in df.columns if c.startswith("province_")]
     prov = df[pc].idxmax(axis=1).str.replace("province_", "").where(df[pc].sum(axis=1) > 0, "Punjab")
@@ -81,28 +89,30 @@ def p1_province_rates(df: pd.DataFrame, n_boot: int = 2000, seed: int = C.RANDOM
             z = 1.96; ph = k / n; den = 1 + z**2 / n
             ctr = (ph + z**2 / (2 * n)) / den; half = z * np.sqrt(ph * (1 - ph) / n + z**2 / (4 * n**2)) / den
             lo, hi = ctr - half, ctr + half; method = "Wilson (one district)"
-        rows.append({"province": p, "label": PROV_NAME.get(p, p), "n": n, "districts": len(dist), "rate": rate, "ci_low": lo, "ci_high": hi, "ci_method": method})
+        rows.append({"province": p, "label": PROV_NAME.get(p, p), "short": PROV_SHORT.get(p, p), "n": n, "districts": len(dist), "rate": rate, "ci_low": lo, "ci_high": hi, "ci_method": method})
     t = pd.DataFrame(rows).sort_values("rate", ascending=False).reset_index(drop=True)
     t.to_csv(OUT / "P1_province_rates.csv", index=False)
     nat = df.out_of_school.mean()
 
-    fig, ax = new_fig(175, 72, 8)
+    fig, ax = new_fig(6.9, 3.1)
     x = np.arange(len(t))
     ax.bar(x, t.rate, width=0.62, color="#1f77b4", zorder=2)
-    ax.errorbar(x, t.rate, yerr=[t.rate - t.ci_low, t.ci_high - t.rate], fmt="none", ecolor="#222222", elinewidth=0.8, capsize=2.5, capthick=0.8, zorder=3)
-    ax.axhline(nat, color="#666666", ls="--", lw=0.8, zorder=1)
-    ax.text(len(t) - 0.55, nat, f"all children {nat:.1%}", ha="right", va="bottom", fontsize=7, color="#555555")
+    ax.errorbar(x, t.rate, yerr=[t.rate - t.ci_low, t.ci_high - t.rate], fmt="none", ecolor="#222222", elinewidth=1.2, capsize=4, capthick=1.2, zorder=3)
+    ax.axhline(nat, color="#666666", ls="--", lw=1.0, zorder=1)
+    ax.text(len(t) - 0.55, nat + 0.004, f"all children {nat:.1%}", ha="right", va="bottom", fontsize=10.5, color="#555555")
     for xi, r in t.iterrows():
-        ax.text(xi, r.ci_high + 0.006, f"{r.rate:.1%}", ha="center", va="bottom", fontsize=8, fontweight="bold")
-    ax.set_xticks(x); ax.set_xticklabels([f"{r.label}\n{r.n:,} children\n{r.districts} district{'s' if r.districts > 1 else ''}" for _, r in t.iterrows()], fontsize=7)
-    ax.set_ylim(0, t.ci_high.max() * 1.22); ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
-    ax.set_ylabel("Children aged 5-16 out of school", fontsize=8)
+        ax.text(xi, r.ci_high + 0.008, f"{r.rate:.1%}", ha="center", va="bottom", fontsize=TICK, fontweight="bold")
+        ax.text(xi, 0.004, f"n = {r.n:,}\n{r.districts} district{'s' if r.districts > 1 else ''}", ha="center", va="bottom", fontsize=9, color="white", linespacing=1.1)
+    ax.set_xticks(x); ax.set_xticklabels(t.short, fontsize=TICK)
+    ax.set_ylim(0, t.ci_high.max() * 1.25); ax.set_yticks([0, .1, .2, .3, .4]); ax.yaxis.set_major_formatter(PercentFormatter(1.0, decimals=0))
+    ax.set_ylabel("Out of school", fontsize=LAB)
     ax.grid(axis="y", zorder=0); ax.set_axisbelow(True)
-    ax.set_xlabel("Whiskers: 95% CI from a district bootstrap (Islamabad: Wilson interval, one district). ASER 2025, N = 161,803.", fontsize=6.5, color="#555555", labelpad=4)
+    ax.set_xlabel("KP = Khyber Pakhtunkhwa, ICT = Islamabad. 95% CI: district bootstrap (ICT: Wilson).", fontsize=10, color="#555555", labelpad=3)
     save(fig, "P1_out_of_school_by_province")
 
 
 # ----------------------------------------------------------------------------- P2/P3 refit the M4 models
+
 def refit_holdout_probas(df: pd.DataFrame) -> tuple[np.ndarray, pd.DataFrame]:
     cache = OUT / "holdout_probas_m4.csv.gz"
     X, y, groups, _ = split_xy(df)
@@ -130,14 +140,15 @@ def refit_holdout_probas(df: pd.DataFrame) -> tuple[np.ndarray, pd.DataFrame]:
 
 
 def p2_roc(yte: np.ndarray, P: pd.DataFrame) -> None:
-    fig, ax = new_fig(85, 55, 6.5)
-    ax.plot([0, 1], [0, 1], color="#999999", ls="--", lw=0.7)
+    short = {"xgb": "XGBoost", "rf": "Random forest", "mlp": "Neural net", "tree": "Decision tree", "logreg": "Logistic reg."}
+    fig, ax = new_fig(3.35, 2.45)
+    ax.plot([0, 1], [0, 1], color="#999999", ls="--", lw=0.9)
     for key in ("xgb", "rf", "mlp", "tree", "logreg"):           # legend ordered by AUC
         fpr, tpr, _ = roc_curve(yte, P[key])
-        ax.plot(fpr, tpr, color=COL[key], lw=1.1, label=f"{SHORT[key]}  {roc_auc_score(yte, P[key]):.3f}")
-    ax.set(xlim=(0, 1), ylim=(0, 1.001), xlabel="False-positive rate (enrolled children flagged)", ylabel="True-positive rate (out-of-school found)")
-    ax.set_xticks([0, .25, .5, .75, 1]); ax.set_yticks([0, .25, .5, .75, 1])
-    ax.legend(loc="lower right", fontsize=5.6, title="Hold-out ROC-AUC", title_fontsize=5.8, handlelength=1.4, borderaxespad=0.3)
+        ax.plot(fpr, tpr, color=COL[key], lw=1.5, label=f"{short[key]} {roc_auc_score(yte, P[key]):.3f}")
+    ax.set(xlim=(0, 1), ylim=(0, 1.001)); ax.set_xlabel("False-positive rate", fontsize=LAB); ax.set_ylabel("True-positive rate", fontsize=LAB)
+    ax.set_xticks([0, .5, 1]); ax.set_yticks([0, .5, 1])
+    ax.legend(loc="lower right", fontsize=9, title="hold-out ROC-AUC", title_fontsize=9, handlelength=1.0, handletextpad=0.5, borderaxespad=0.1, labelspacing=0.25)
     ax.grid(True); ax.set_axisbelow(True)
     save(fig, "P2_roc_holdout_five_models")
 
@@ -151,60 +162,71 @@ def p3_confusion(yte: np.ndarray, P: pd.DataFrame, thr: float = 0.53) -> None:
         print(f"  WARNING refit confusion {tn,fp,fn,tp} differs from t10 {tuple(int(ref[k]) for k in ('tn','fp','fn','tp'))}; using t10")
         tn, fp, fn, tp = (int(ref[k]) for k in ("tn", "fp", "fn", "tp"))
     cm = np.array([[tn, fp], [fn, tp]]); row = cm / cm.sum(1, keepdims=True)
-    fig, ax = new_fig(85, 55, 7)
-    ax.imshow(row, cmap="Blues", vmin=0, vmax=1)
+    fig, ax = new_fig(3.35, 2.45)
+    ax.imshow(row, cmap="Blues", vmin=0, vmax=1, aspect="auto")
     ax.set_xticks([0, 1]); ax.set_yticks([0, 1])
-    ax.set_xticklabels(["Predicted\nenrolled", "Predicted\nout of school"], fontsize=6.5); ax.set_yticklabels(["Actually\nenrolled", "Actually\nout of\nschool"], fontsize=6.5)
+    ax.set_xticklabels(["Enrolled", "Out of school"], fontsize=13); ax.set_yticklabels(["Enrolled", "Out of\nschool"], fontsize=13)
+    ax.set_xlabel("Predicted", fontsize=LAB); ax.set_ylabel("Actual", fontsize=LAB)
     ax.tick_params(length=0)
-    for s in ax.spines.values(): s.set_visible(False)
+    for sp in ax.spines.values(): sp.set_visible(False)
     names = [["true negatives", "false alarms"], ["missed children", "correctly flagged"]]
     for i in range(2):
         for j in range(2):
             c = "white" if row[i, j] > 0.55 else "#222222"
-            ax.text(j, i - 0.06, f"{cm[i, j]:,}", ha="center", va="center", fontsize=10, fontweight="bold", color=c)
-            ax.text(j, i + 0.2, f"{row[i, j]:.1%} of row\n{names[i][j]}", ha="center", va="center", fontsize=5.8, color=c)
+            ax.text(j, i - 0.13, f"{cm[i, j]:,}", ha="center", va="center", fontsize=17, fontweight="bold", color=c)
+            ax.text(j, i + 0.2, f"{row[i, j]:.1%} of row\n{names[i][j]}", ha="center", va="center", fontsize=8.5, color=c, linespacing=1.1)
     rec = tp / (tp + fn); prec = tp / (tp + fp); flagged = (tp + fp) / cm.sum()
-    ax.set_title(f"XGBoost at cut-off {thr:.2f}, {cm.sum():,} hold-out children\nrecall {rec:.1%}  |  precision {prec:.1%}  |  {flagged:.0%} of children flagged", fontsize=6.2, pad=4, color="#444444")
+    fig.suptitle(f"XGBoost, cut-off {thr:.2f}, n = {cm.sum():,}\nrecall {rec:.0%} | precision {prec:.0%} | {flagged:.0%} flagged", fontsize=9.5, color="#444444")
     save(fig, "P3_xgb_confusion_matrix_0.53")
 
 
 # ----------------------------------------------------------------------------- P4 Pareto, residential area
 def p4_pareto_urban(chosen_gap: float = C.RECOMMENDED_TPR_GAP) -> None:
     d = pd.read_csv(ROOT / "outputs/tables/t25_pareto_frontier.csv").query("attribute == 'urban'")
-    fig, ax = new_fig(175, 57, 7)
+    fig, ax = new_fig(6.9, 2.5)
     for m in ("xgb", "tree"):
         f = d[d.model == m]; col = COL[m]
         g = f[f.point == "group thresholds"].sort_values("holdout_abs_gap")
-        ax.plot(g.holdout_abs_gap, g.holdout_cost_per_1000, "-", color=col, lw=0.8, alpha=0.5)
-        ax.scatter(g[g.pareto].holdout_abs_gap, g[g.pareto].holdout_cost_per_1000, color=col, s=16, zorder=3, label=f"{SHORT[m]}: group cut-offs, Pareto-optimal")
-        ax.scatter(g[~g.pareto].holdout_abs_gap, g[~g.pareto].holdout_cost_per_1000, facecolors="white", edgecolors=col, s=16, lw=0.8, zorder=3, label=f"{SHORT[m]}: group cut-offs, dominated")
         s = f[f.point != "group thresholds"]
-        ax.scatter(s.holdout_abs_gap, s.holdout_cost_per_1000, marker="*", s=110, color=col, edgecolors="k", lw=0.5, zorder=4, label=f"{SHORT[m]}: single cut-off {s.point.iloc[0].split()[-1]}")
+        ax.plot(g.holdout_abs_gap, g.holdout_cost_per_1000, "-", color=col, lw=1.0, alpha=0.5, label=f"{SHORT[m]}, cut-off {s.point.iloc[0].split()[-1]}")
+        ax.scatter(g[g.pareto].holdout_abs_gap, g[g.pareto].holdout_cost_per_1000, color=col, s=40, zorder=3)
+        ax.scatter(g[~g.pareto].holdout_abs_gap, g[~g.pareto].holdout_cost_per_1000, facecolors="white", edgecolors=col, s=40, lw=1.1, zorder=3)
+        ax.scatter(s.holdout_abs_gap, s.holdout_cost_per_1000, marker="*", s=260, color=col, edgecolors="k", lw=0.6, zorder=4)
         c = g[np.isclose(g.max_tpr_gap, chosen_gap)]
         if not c.empty:
-            ax.annotate(f"allowed gap {chosen_gap:.2f}", (c.holdout_abs_gap.iloc[0], c.holdout_cost_per_1000.iloc[0]), textcoords="offset points", xytext=(5, 6) if m == "tree" else (-62, 8), fontsize=5.8, color=col)
-    ax.set_xlabel("|Recall gap| between rural and urban children on the hold-out districts (0 = equal opportunity)", fontsize=7)
-    ax.set_ylabel("Expected cost per 1,000 children\n(1 missed child = 5 false alarms)", fontsize=7)
+            ax.annotate(f"gap ≤ {chosen_gap:.2f}", (c.holdout_abs_gap.iloc[0], c.holdout_cost_per_1000.iloc[0]), textcoords="offset points",
+                        xytext=(6, 6) if m == "tree" else (-6, 8), ha="left" if m == "tree" else "right", fontsize=10.5, color=col)
+    ax.text(0.99, 0.96, "1 miss = 5 false alarms", transform=ax.transAxes, ha="right", va="top", fontsize=10, color="#555555")
+    from matplotlib.lines import Line2D
+    h, l = ax.get_legend_handles_labels()
+    grey = "#666666"
+    h += [Line2D([], [], marker="*", ms=13, color=grey, mec="k", mew=0.6, ls=""), Line2D([], [], marker="o", ms=7, color=grey, ls=""), Line2D([], [], marker="o", ms=7, mfc="white", mec=grey, mew=1.1, ls="")]
+    l += ["single cut-off", "Pareto-optimal", "dominated"]
+    ax.set_ylim(471.5, 502.5)
+    ax.set_xlabel("|Recall gap| rural vs urban, hold-out (0 = equal)", fontsize=LAB)
+    ax.set_ylabel("Cost per 1,000", fontsize=LAB)
+    ax.set_xticks([.05, .10, .15, .20]); ax.set_yticks([480, 490, 500])
     ax.grid(True); ax.set_axisbelow(True)
-    ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5), fontsize=5.8, handlelength=1.2, labelspacing=0.5)
+    ax.legend(h, l, loc="lower right", ncol=2, fontsize=10, handlelength=1.3, labelspacing=0.2, columnspacing=1.0, borderaxespad=0.2)
     save(fig, "P4_pareto_frontier_area")
 
 
 # ----------------------------------------------------------------------------- P5 block-ladder gains
 def p5_ladder_gains(model: str = "xgb") -> None:
     g = pd.read_csv(ROOT / "outputs_m5/tables/m5_t05_bootstrap_gains.csv").query("model == @model").reset_index(drop=True)
-    lab = {k: v.split(" (")[0] for k, v in C5.BLOCK_LABELS.items()}
-    ylab = [f"{r.comparison}   + {lab.get(r.block_added, r.block_added).lower()}" if r.block_added in lab else f"{r.comparison}   {r.block_added}" for _, r in g.iterrows()]
-    fig, ax = new_fig(175, 57, 7)
+    lab = {k: v.split(" (")[0].lower() for k, v in C5.BLOCK_LABELS.items()}
+    ylab = [f"{r.comparison}\n+ {lab[r.block_added]}" if r.block_added in lab else f"{r.comparison}\n{r.block_added}" for _, r in g.iterrows()]
+    fig, ax = new_fig(6.9, 2.5)
     y = np.arange(len(g))
-    ax.axvline(0, color="#444444", ls="--", lw=0.8)
-    ax.axhline(len(g) - 1.5, color="#bbbbbb", lw=0.6)
-    ax.errorbar(g.diff_point, y, xerr=[g.diff_point - g.ci_low, g.ci_high - g.diff_point], fmt="o", ms=4, color=COL[model], ecolor="#222222", elinewidth=0.9, capsize=2.5, capthick=0.9, zorder=3)
+    ax.axvline(0, color="#444444", ls="--", lw=1.0)
+    ax.axhline(len(g) - 1.5, color="#bbbbbb", lw=0.8)
+    ax.errorbar(g.diff_point, y, xerr=[g.diff_point - g.ci_low, g.ci_high - g.diff_point], fmt="o", ms=7, color=COL[model], ecolor="#222222", elinewidth=1.3, capsize=4, capthick=1.3, zorder=3)
     for yi, r in g.iterrows():
-        ax.text(r.ci_high + 0.0012, yi, f"{r.diff_point:+.3f}  [{r.ci_low:+.3f}, {r.ci_high:+.3f}]", va="center", fontsize=6, color="#333333")
-    ax.set_yticks(y); ax.set_yticklabels(ylab, fontsize=7); ax.invert_yaxis()
-    lo, hi = g.ci_low.min(), g.ci_high.max(); ax.set_xlim(lo - 0.002, hi + 0.014)
-    ax.set_xlabel(f"Change in hold-out ROC-AUC, {SHORT[model]} (whiskers: 95% CI, {int(g.n_boot[0]):,} district-bootstrap draws, {int(g.n_clusters[0])} hold-out districts)", fontsize=6.5)
+        ax.text(r.ci_high + 0.0012, yi, f"{r.diff_point:+.3f} [{r.ci_low:+.3f}, {r.ci_high:+.3f}]", va="center", fontsize=10.5, color="#333333")
+    ax.set_yticks(y); ax.set_yticklabels(ylab, fontsize=12, linespacing=1.0); ax.invert_yaxis()
+    lo, hi = g.ci_low.min(), g.ci_high.max(); ax.set_xlim(lo - 0.002, hi + 0.022)
+    ax.set_xticks([-0.02, -0.01, 0, 0.01, 0.02])
+    ax.set_xlabel(f"Hold-out ROC-AUC change, {SHORT[model]} (95% CI)", fontsize=LAB)
     ax.grid(axis="x"); ax.set_axisbelow(True)
     save(fig, "P5_block_ladder_auc_gains")
 
